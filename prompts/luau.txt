@@ -1,0 +1,227 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins0"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins1"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins2"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins3"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins4"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins5"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins6"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins7"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins8"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins9"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins10"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local function onPlayerAdded(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins11"
+    coins.Value = 100
+    coins.Parent = leaderstats
+    leaderstats.Parent = player
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.Died:Connect(function()
+            print(player.Name .. " died")
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(onPlayerAdded)

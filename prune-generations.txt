@@ -1,0 +1,65 @@
+### gen-base-code
+===GEN===
+    int i = 0, j = 0;
+    int[] result = new int[a.length + b.length];
+    int k = 0;
+    while (i < a.length && j < b.length) {
+        if (a[i] < b[j]) {
+            if (k == 0 || result[k - 1
+===END===
+prefill_tok=39 prefill_s=1.76 gen_tok=70 decode_tok_s=4.64
+### gen-p5-code
+===GEN===
+    int[] c = new int[a.length + b.length];
+    int i = 0, j = 0;
+    while(i < a.length && j < b.length) {
+        if(a[i] == b[j]) {
+            c[k++] = a[i++];
+            //make sure we don't duplicate add the element
+            if(a
+===END===
+prefill_tok=39 prefill_s=1.51 gen_tok=70 decode_tok_s=5.78
+### gen-p10-code
+===GEN===
+public static int[] mergeUnique(int[] a, int[] b) {
+ public static void mergeUnique(int[] a, int[] b) {
+ public static void mergeUnique(int[] a, int[] b) {
+ public static void mergeUnique(int[] a, int[] b) {
+ public static void mergeUnique(int[] a, int[] b)
+===END===
+prefill_tok=39 prefill_s=1.27 gen_tok=70 decode_tok_s=6.70
+### gen-p16-code
+===GEN===
+I have a 2D array of 2D array, and I want to merge them into one array. I have a 2D array of 2D array, and I want to merge them into one array. I have a 2D array of  2D array, and I want to merge them into one array.
+===END===
+prefill_tok=39 prefill_s=0.98 gen_tok=70 decode_tok_s=8.36
+### gen-p21-code
+===GEN===
+ only this, not, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int,, int,
+===END===
+prefill_tok=39 prefill_s=0.74 gen_tok=70 decode_tok_s=10.36
+### gen-base-chat
+===GEN===
+Threads virtuais do Java (Project Loom) sao threads leves gerenciadas pela JVM, que permitem criar milhoes de threads com baixo custo de memoria e escalabilidade. Elas nao eliminam a necessidade de pensar em concorrencia porque:
+1. **Concorrencia ainda existe**: Mesmo com threads
+===END===
+prefill_tok=32 prefill_s=1.75 gen_tok=60 decode_tok_s=5.06
+### gen-p5-chat
+===GEN===
+Threads virtuais sao uma forma de abstrair a criacao de threads de uma plataforma, de forma que a criacao de uma thread virtual e barata porque a thread virtual e executada em uma thread do sistema operacional. Threads virtuais sao uma forma de abstrair a criacao de threads de
+===END===
+prefill_tok=32 prefill_s=1.51 gen_tok=60 decode_tok_s=5.68
+### gen-p10-chat
+===GEN===
+**Resposta: ** 2 | 2
+ 2 | 2
+ 2 | 2
+ 2 | 2
+ 2 | 2
+ 2 | 2
+ 2 | 2
+ 2 | 2
+ 2 | 2
+ 
+===END===
+prefill_tok=32 prefill_s=1.27 gen_tok=60 decode_tok_s=4.66

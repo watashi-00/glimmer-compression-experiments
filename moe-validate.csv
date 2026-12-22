@@ -1,0 +1,4 @@
+method,cap_top1,cap_top2,active_top2
+kmeans_fullprofile,0.3369,0.4450,0.3330
+chunk_by_mass,0.3429,0.4610,0.3250
+roundrobin_by_mass,0.3106,0.4117,0.3250

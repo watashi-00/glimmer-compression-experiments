@@ -1,0 +1,131 @@
+# Glimmer Compression Experiments
+
+Measured attempts to run Muse Glimmer 1.5 30B, a dense model, fast on a
+notebook with an i7-13620H, 32 GB of RAM and an RTX 4050 with 6 GB of VRAM.
+Primary budget: 6 GB of VRAM. Secondary budget: 8 GB.
+
+This repository records what was tried, the numbers measured, and the
+verdict of each gate. The headline result is negative: this model has no
+removable structure in any dimension measured, and the final AQLM artifact
+lost to the existing IQ2 quant in quality at the same size. The work is
+kept because the measurements eliminate whole approaches with data.
+
+## Baselines measured
+
+- RAM bandwidth (copy, 16 threads): 46.1 GB/s. Decode is bound by bytes
+  read per token.
+- Q4_K, 15.7 GB, CUDA, 18 layers offloaded: about 5.0 tok/s decode,
+  lossless reference.
+- IQ2_XXS_S, 7.95 GB, Vulkan, 36 layers offloaded: 7.4 to 8.0 tok/s in
+  llama-bench, top-1 agreement about 81.5% against BF16 per the source
+  repo card, against about 94% for the official INT4.
+- DFlash-2 speculative decoding did not help on this machine in either
+  backend. Verification becomes compute bound on the CPU.
+
+## Gates
+
+### 1. FFN activation sparsity: failed
+
+SwiGLU activation magnitude per neuron, 52 layers, four prompts (Java,
+Luau, PT-BR chat, English prose), nearly identical results across prompts.
+41% of neurons concentrate 80% of the activation mass, 56% for 90%, 67%
+for 95%. Keeping the top 20% loses 44% of the mass. The distribution is
+not skewed, so PowerInfer style sparsity does not apply.
+Code: `ffn-profile.cpp`. Data: `ffn-profile-raw.csv`,
+`ffn-profile-summary.json`.
+
+### 2. Zero-shot layer pruning: failed
+
+Layer redundancy ranked by cosine similarity between block input and
+output. The most redundant layer still has a relative update norm of
+0.41, far from identity. Skipping layers by ranking: 3.8% skipped raises
+perplexity 1.05x, 9.6% raises it 1.25x, 19.2% raises it 1.93x and
+generation collapses into repetition, 30.8% is 5.8x. Tolerable zero-shot
+pruning is only about 4 to 6%.
+Code: `prune-exp.cpp`, `apply-prune-patch.py`. Data:
+`prune-importance.csv`, `prune-summary.json`, `prune-generations.txt`.
+
+### 3. Dense to MoE upcycling: failed
+
+Design in `GLIMMER-MOE.md`: 10% shared expert plus 8 routed experts,
+top-2, 32.5% of the FFN active per token. The routing gate measured how
+much activation mass an oracle router captures, which is the ceiling for
+any learned router. Oracle top-2 of 8 experts plus 10% shared, 33.2% of
+the FFN active, captures 43.5% of the mass. The gate was 85 to 90%, with
+a floor of 75%. The oracle also loses to static neuron selection at the
+same active fraction, 46.1%. There is no exploitable coactivation
+structure.
+Code: `moe-viability.cpp`, `moe-validate.cpp`. Data: `moe-results.csv`,
+`moe-per-layer.csv`, `moe-validate.csv`.
+
+### 4. Recovery training gate: partial, plateaus far from base
+
+Run on Kaggle with 2x Tesla T4, using a dense Qwen3-4B proxy with the
+same protocol, since the 30B model does not fit the gate. LoRA r=64 plus
+cross-entropy on 1M tokens. Pruning 17% (8 GB target): perplexity from
+102.8 to 17.4 against a base of 14.1, 1.24x. Pruning 30% (6 GB target):
+from 959.1 to 28.3, 2.01x. Recovery is fast in the first half million
+tokens, then flattens. Cheap recovery reorganizes the function partially
+but does not restore it.
+Design: `RECOVERY-GATE.md`. Code: `recovery/gate.py`,
+`recovery/smoke.py`. Data: `recovery/results.json`.
+
+### 5. AQLM from BF16: quality gate failed
+
+Requantizing from Q4_K compounds error: a mixed precision variant at
+7.98 GiB decoded at 11.58 tok/s but with perplexity 3.26 against 2.56
+for the existing IQ2. AQLM was then implemented from the official BF16
+checkpoint: layer-wise sequential calibration, diagonal Hessian
+weighting, additive codebooks 2x8 at 2.0 bits per weight on linear
+layers and lm_head, int8 embedding, text only. Artifact: 8.06 GB. A
+custom codebook LUT runtime with CPU and GPU split decoded at 5.3 to
+5.8 tok/s in v1 and 6.4 to 7.6 tok/s in v2 after kernel work (exact GPU
+arena, 2 rows per thread, int8 LUT on CPU, pinned memory overlap). The
+9 tok/s target was not reached; the remaining bottleneck is scalar LUT
+lookups on the CPU side of the split.
+
+Clean evaluation with an identical chunk512 protocol for all three
+models reversed the early quality reading:
+
+| Model | Size | Held-out PPL | Corpus PPL |
+|---|---|---|---|
+| Q4_K | 15.7 GB | 2.253 | 1.975 |
+| IQ2 | 7.95 GB | 2.697 | 2.555 |
+| AQLM 2x8 | 8.06 GB | 4.836 | 3.390 |
+
+Top-1 agreement of the AQLM artifact against Q4_K on held-out data:
+75.3%. At the same size, the AQLM artifact is worse in quality than the
+existing IQ2 and not faster. Likely causes: calibration of only 4,096
+tokens, no PV-tuning, uniform M=2 including sensitive matrices, int8
+embedding. Closing a perplexity gap from 4.84 to below 2.70 with those
+levers was judged unlikely, and the AQLM line was closed on 2026-12-21.
+No model was published and no generic runtime was built, because the
+numbers did not support either.
+Detail: `AQLM.md`, `MODEL-CARD-DRAFT.md`. Code: `aqlm-real/quantize.py`,
+`aqlm-real/eval_prep.py`, `aqlm-real/runtime.cu`,
+`aqlm-real/runtime-v2.cu`.
+
+## Repository layout
+
+- `PLAN.md`: full chronological log of the project, in Portuguese, with
+  every experiment, number and verdict.
+- `GLIMMER-MOE.md`: MoE upcycling design and routing gate.
+- `RECOVERY-GATE.md`: recovery training gate design and projection.
+- `AQLM.md`: AQLM implementation, runtime and clean evaluation.
+- `MODEL-CARD-DRAFT.md`: unpublished model card draft, kept for the
+  record, including the honest verdict.
+- `prompts/`: synthetic calibration and evaluation prompts (Java, Luau,
+  PT-BR chat, English prose). No private data.
+- Root `*.cpp`, `*.csv`, `*.json`: gate code and measured data.
+- `aqlm-real/`: quantization and runtime code.
+- `recovery/`: Kaggle recovery gate code and results.
+
+Model weights are not in this repository. The BF16 checkpoint, GGUF
+quants and the AQLM artifact live outside it.
+
+## Status
+
+Closed on 2026-12-21. Reopening any line here requires new evidence, not
+a retry of the same recipe. The remaining route that does not depend on
+compressing this model is a cascade: a small model in front, Glimmer as
+escalation.

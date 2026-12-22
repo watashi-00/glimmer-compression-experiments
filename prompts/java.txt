@@ -1,0 +1,239 @@
+public final class LruCache0<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity0;
+    public LruCache0(int capacity0) {
+        super(capacity0, 0.75f, true);
+        this.capacity0 = capacity0;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity0;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache1<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity1;
+    public LruCache1(int capacity1) {
+        super(capacity1, 0.75f, true);
+        this.capacity1 = capacity1;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity1;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache2<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity2;
+    public LruCache2(int capacity2) {
+        super(capacity2, 0.75f, true);
+        this.capacity2 = capacity2;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity2;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache3<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity3;
+    public LruCache3(int capacity3) {
+        super(capacity3, 0.75f, true);
+        this.capacity3 = capacity3;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity3;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache4<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity4;
+    public LruCache4(int capacity4) {
+        super(capacity4, 0.75f, true);
+        this.capacity4 = capacity4;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity4;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache5<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity5;
+    public LruCache5(int capacity5) {
+        super(capacity5, 0.75f, true);
+        this.capacity5 = capacity5;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity5;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache6<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity6;
+    public LruCache6(int capacity6) {
+        super(capacity6, 0.75f, true);
+        this.capacity6 = capacity6;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity6;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache7<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity7;
+    public LruCache7(int capacity7) {
+        super(capacity7, 0.75f, true);
+        this.capacity7 = capacity7;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity7;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache8<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity8;
+    public LruCache8(int capacity8) {
+        super(capacity8, 0.75f, true);
+        this.capacity8 = capacity8;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity8;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache9<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity9;
+    public LruCache9(int capacity9) {
+        super(capacity9, 0.75f, true);
+        this.capacity9 = capacity9;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity9;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache10<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity10;
+    public LruCache10(int capacity10) {
+        super(capacity10, 0.75f, true);
+        this.capacity10 = capacity10;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity10;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}
+
+public final class LruCache11<K, V> extends LinkedHashMap<K, V> {
+    private final int capacity11;
+    public LruCache11(int capacity11) {
+        super(capacity11, 0.75f, true);
+        this.capacity11 = capacity11;
+    }
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > capacity11;
+    }
+    public synchronized V getOrCompute(K key, Function<K, V> loader) {
+        V value = get(key);
+        if (value == null) {
+            value = loader.apply(key);
+            put(key, value);
+        }
+        return value;
+    }
+}

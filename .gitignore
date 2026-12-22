@@ -1,0 +1,18 @@
+# Model weights and large artifacts never belong in this repo
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+model-*/
+bf16/
+
+# Build output
+__pycache__/
+*.pyc
+*.o
+*.so
+*.a
+build/
+build-cuda/
