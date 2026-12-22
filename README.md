@@ -95,23 +95,53 @@ arena, 2 rows per thread, int8 LUT on CPU, pinned memory overlap). The
 9 tok/s target was not reached; the remaining bottleneck is scalar LUT
 lookups on the CPU side of the split.
 
-Clean evaluation with an identical chunk512 protocol for all three
-models reversed the early quality reading:
+Correction to the first evaluation: the original AQLM run did not use an
+identical protocol. `llama-perplexity` replaces the first token of each
+512-token chunk with BOS when the vocabulary requests it and scores only
+positions 256 through 510, for 255 targets per chunk. The first AQLM run
+scored 2,044 targets over four chunks, including early positions with
+little context and without restoring BOS at chunk starts. Its 4.836
+held-out PPL is therefore not comparable with the GGUF results.
 
-| Model | Size | Held-out PPL | Corpus PPL |
-|---|---|---|---|
-| Q4_K | 15.7 GB | 2.253 | 1.975 |
-| IQ2 | 7.95 GB | 2.697 | 2.555 |
-| AQLM 2x8 | 8.06 GB | 4.836 | 3.390 |
+With the protocol corrected, on the same 2,048 held-out tokens and
+1,020 scored targets:
 
-Top-1 agreement of the AQLM artifact against Q4_K on held-out data:
-75.3%. At the same size, the AQLM artifact is worse in quality than the
+| Model | Size | Held-out PPL | Top-1 vs Q4_K |
+|---|---:|---:|---:|
+| Q4_K | 15.7 GB | 2.2529 | reference |
+| IQ2 | 7.95 GB | 2.6972 | 87.35% (891/1,020) |
+| AQLM 2x8, original calibration | 8.06 GB | 3.9823 | 76.76% (783/1,020) |
+| AQLM 2x8, corrected calibration | 8.06 GB | 4.0847 | 75.88% (774/1,020) |
+
+The corrected-calibration artifact decoded at 6.43 and 6.57 tok/s in two
+48-token runs with the desktop in use, consistent with the previous
+6.4 to 7.6 tok/s range. It did not improve quality. Both AQLM artifacts
+remain above the 3.2 PPL threshold set for investing in full covariance,
+beam search, and a larger calibration set, so the AQLM line remains
+closed under that criterion.
+
+The earlier corpus PPL for AQLM, 3.390, used the same flawed scoring
+positions and should not be compared with the GGUF corpus values. It was
+not remeasured in this correction pass.
+
+Calibration correction: the original calibration code concatenated all
+calibration texts and kept only the first 4,096 token ids. The synthetic
+`calib.txt` alone tokenized to 5,657 tokens, so the llama.cpp sources
+and the additional synthetic prose listed in the first documentation
+never entered calibration. The original artifact was calibrated only on
+the first 4,096 tokens of `calib.txt`. The corrected run used eight
+512-token sequences, one per source: four quarters of `calib.txt`,
+`muse-glimmer.cpp`, `muse_glimmer.py`, the llama.cpp README, and the
+additional synthetic PT-BR/EN prose. The quantizer reported all eight
+sources with token counts 1,613, 1,401, 1,427, 1,216, 2,758, 2,250,
+2,067, and 946. This corrected calibration produced worse held-out PPL
+than the original artifact, 4.0847 against 3.9823.
+
+At the same size, both AQLM artifacts are worse in quality than the
 existing IQ2 and not faster. Likely causes: calibration of only 4,096
 tokens, no PV-tuning, uniform M=2 including sensitive matrices, int8
-embedding. Closing a perplexity gap from 4.84 to below 2.70 with those
-levers was judged unlikely, and the AQLM line was closed on 2026-12-21.
-No model was published and no generic runtime was built, because the
-numbers did not support either.
+embedding. No model was published and no generic runtime was built,
+because the numbers did not support either.
 Detail: `AQLM.md`, `MODEL-CARD-DRAFT.md`. Code: `aqlm-real/quantize.py`,
 `aqlm-real/eval_prep.py`, `aqlm-real/runtime.cu`,
 `aqlm-real/runtime-v2.cu`.
@@ -122,7 +152,8 @@ Detail: `AQLM.md`, `MODEL-CARD-DRAFT.md`. Code: `aqlm-real/quantize.py`,
   every experiment, number and verdict.
 - `GLIMMER-MOE.md`: MoE upcycling design and routing gate.
 - `RECOVERY-GATE.md`: recovery training gate design and projection.
-- `AQLM.md`: AQLM implementation, runtime and clean evaluation.
+- `AQLM.md`: AQLM implementation, runtime and evaluation, including
+  the protocol correction.
 - `MODEL-CARD-DRAFT.md`: unpublished model card draft, kept for the
   record, including the honest verdict.
 - `prompts/`: synthetic calibration and evaluation prompts (Java, Luau,

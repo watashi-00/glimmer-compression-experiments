@@ -26,37 +26,53 @@ tower is not included.
 - Additive codebooks M=2, group size 8, 256 entries per codebook:
   2.0 bits/weight on all linear layers and lm_head. Per-output-row fp16
   scale. Embedding stored int8 per row.
-- Calibration data: 4,096 tokens of synthetic Java/Luau/TypeScript code,
-  PT-BR/EN prose, and public llama.cpp sources. No private data.
+- Calibration data, original artifact: the calibration code concatenated
+  all texts and kept only the first 4,096 token ids. The synthetic
+  `calib.txt` (Java/Luau/chat/prose) alone tokenized to 5,657 tokens, so
+  the llama.cpp sources and additional synthetic prose never entered
+  calibration. No private data.
+- Calibration data, corrected run: eight 512-token sequences, one per
+  source: four quarters of `calib.txt`, `muse-glimmer.cpp`,
+  `muse_glimmer.py`, the llama.cpp README, and additional synthetic
+  PT-BR/EN prose. Source token counts reported by the quantizer: 1,613,
+  1,401, 1,427, 1,216, 2,758, 2,250, 2,067, and 946.
 - Artifact size: 8.06 GB total, ~2.31 bits/weight averaged over the
   27.90B text parameters.
 
-## Measured results (to fill after clean evaluation)
+## Measured results (corrected protocol)
 
 Hardware: i7-13620H, 32 GB RAM, RTX 4050 Laptop 6 GB VRAM, Ubuntu 26.04.
 Runtime: custom CPU+GPU LUT runtime (not llama.cpp; GGUF loaders cannot
 read this format). Tensor split: ~10% of linear rows on CPU, rest on GPU,
 VRAM used 6.06 GB of 6.14 GB (split 0.10, 45% of lm_head rows on CPU).
 
-| Model | Size | PPL held-out chunk512 | PPL corpus chunk512 | Decode tok/s |
+| Model | Size | Held-out PPL | Top-1 vs Q4_K | Decode tok/s |
 |---|---|---|---|---|
-| Q4_K GGUF (INT4) | 15.7 GB | 2.253 | 1.975 | ~5.0 |
-| IQ2_XXS_S GGUF | 7.95 GB | 2.697 | 2.555 | 7.4-8.0 bench |
-| This AQLM 2x8 | 8.06 GB | 4.836 | 3.390 | 6.4-7.6 |
+| Q4_K GGUF (INT4) | 15.7 GB | 2.2529 | reference | ~5.0 |
+| IQ2_XXS_S GGUF | 7.95 GB | 2.6972 | 87.35% (891/1,020) | 7.4-8.0 bench |
+| This AQLM 2x8, original calibration | 8.06 GB | 3.9823 | 76.76% (783/1,020) | 6.4-7.6 |
+| This AQLM 2x8, corrected calibration | 8.06 GB | 4.0847 | 75.88% (774/1,020) | 6.43-6.57 |
 
-Top-1 agreement vs Q4_K on held-out: 75.3%.
+Correction: the first AQLM evaluation scored 2,044 targets including
+early chunk positions without restoring BOS, which is not the
+`llama-perplexity` protocol. Its 4.836 held-out PPL and 3.390 corpus PPL
+are not comparable with the GGUF values and were not remeasured for the
+corpus. The table above uses the corrected protocol for every model:
+same 2,048 held-out tokens, BOS at chunk starts, positions 256 through
+510 scored, 1,020 targets.
 
-**Honest status: this artifact is currently worse than the existing
-IQ2 GGUF in quality at the same size, and not faster. It is not ready
-to publish as a useful model.** It is kept as a research artifact
+**Honest status: both AQLM artifacts are worse than the existing IQ2
+GGUF in quality at the same size, and not faster. Neither is ready to
+publish as a useful model.** It is kept as a research artifact
 showing that naive M=2 AQLM with 4k calibration tokens does not beat
 mature GGUF quants on this architecture. Quality work needed before
 any release: larger calibration set, PV-tuning of scales/codebooks,
 M=3 on sensitive matrices (attention output, FFN down, lm_head).
 
-PPL protocol: same held-out text, 512-token chunks, same tokenization,
-for all three models. Desktop was in use during decode measurements;
-expect variance.
+PPL protocol: same held-out text and tokenization for every model,
+512-token chunks with BOS restored at chunk starts and only positions
+256 through 510 scored, matching `llama-perplexity`. Desktop was in use
+during decode measurements; expect variance.
 
 ## Limitations
 

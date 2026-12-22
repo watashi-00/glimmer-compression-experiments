@@ -16,7 +16,7 @@ from safetensors import safe_open
 from tokenizers import Tokenizer
 
 BF16 = os.path.expanduser("~/models/glimmer/bf16")
-OUT = os.path.expanduser("~/models/glimmer/aqlm-real/model-2x8")
+OUT = os.path.expanduser(os.environ.get("AQLM_OUT", "~/models/glimmer/aqlm-real/model-2x8-calib2"))
 DEV = "cuda"
 torch.backends.cuda.matmul.allow_tf32 = True
 torch.set_grad_enabled(False)
@@ -134,12 +134,13 @@ def lin(X, What):
 def build_calibration(nseq=8, seqlen=512):
     texts = []
     calib = open(os.path.expanduser("~/models/glimmer/aqlm/calib.txt")).read()
-    texts.append(calib)
+    # calib.txt mixes java/luau/chat/prose: split in 4 so each part gets its own sequence
+    step = len(calib) // 4
+    texts += [calib[i * step:(i + 1) * step] for i in range(4)]
     # public code: llama.cpp sources (C++), conversion python
     import glob
     for pat in ["~/llama.cpp/src/models/muse-glimmer.cpp", "~/llama.cpp/conversion/muse_glimmer.py",
-                "~/llama.cpp/ggml/src/ggml-cpu/ops.cpp", "~/llama.cpp/src/llama-model.cpp",
-                "~/llama.cpp/README.md", "~/llama.cpp/docs/build.md"]:
+                "~/llama.cpp/README.md"]:
         p = os.path.expanduser(pat)
         if os.path.exists(p):
             texts.append(open(p, errors="ignore").read()[:60000])
@@ -154,14 +155,20 @@ def build_calibration(nseq=8, seqlen=512):
              "during autoregressive decoding, where each token requires reading the full model. ") * 8
     texts.append(prose)
     tok = Tokenizer.from_file(f"{BF16}/tokenizer.json")
-    ids = []
-    for t in texts:
-        ids.extend(tok.encode(t).ids)
-    need = nseq * seqlen
-    reps = math.ceil(need / len(ids))
-    ids = (ids * reps)[:need]
-    print(f"calibration: {need} tokens from {len(texts)} texts ({sum(len(t) for t in texts)} chars)", flush=True)
-    return torch.tensor(ids, dtype=torch.long).reshape(nseq, seqlen)
+    # one sequence per source, round robin, so every source is really used
+    encoded = [tok.encode(t).ids for t in texts]
+    cursor = [0] * len(encoded)
+    seqs = []
+    for i in range(nseq):
+        k = i % len(encoded)
+        src = encoded[k]
+        seqs.append([src[(cursor[k] + j) % len(src)] for j in range(seqlen)])
+        cursor[k] += seqlen
+    if nseq < len(encoded):
+        print(f"WARNING: nseq={nseq} < {len(encoded)} sources, some are unused", flush=True)
+    print(f"calibration: {nseq * seqlen} tokens, {min(nseq, len(encoded))}/{len(encoded)} sources, "
+          f"source sizes {[len(e) for e in encoded]}", flush=True)
+    return torch.tensor(seqs, dtype=torch.long)
 
 def rope_rotate_half(x, pos, theta=500000.0):
     # x [B,heads,T,128], HF rotate_half layout

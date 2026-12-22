@@ -354,7 +354,7 @@ int main(int argc,char** argv){
     DIR=argv[1];
     std::string mode=argv[2];
     std::vector<int> ids;
-    int gen_n=0;
+    int gen_n=0, bos=-1;
     for(int i=3;i<argc;i++){
         std::string a=argv[i];
         if(a=="--cpu-layers") NCPU=atoi(argv[++i]);
@@ -363,6 +363,7 @@ int main(int argc,char** argv){
         else if(a=="--split") SPLIT=atof(argv[++i]);
         else if(a=="--lm-cpu") LM_CPU=atof(argv[++i]);
         else if(a=="--chunk512") CHUNK512=1;
+        else if(a=="--bos") bos=atoi(argv[++i]);
         else if(a=="--ids"){ FILE* f=fopen(argv[++i],"r"); int v; while(fscanf(f,"%d",&v)==1) ids.push_back(v); fclose(f); }
     }
     double t_load0=omp_get_wtime();
@@ -624,13 +625,16 @@ int main(int argc,char** argv){
         std::vector<int> argmaxes;
         for(size_t pos=0;pos+1<ids.size();pos++){
             if(CHUNK512 && pos%512==511) continue;
-            const auto& lg=forward(ids[pos],CHUNK512?(int)(pos%512):(int)pos);
+            // same protocol as llama-perplexity: full chunks only, BOS first, score second half
+            if(CHUNK512 && pos/512>=ids.size()/512) break;
+            int tokin=(CHUNK512 && bos>=0 && pos%512==0)?bos:ids[pos];
+            const auto& lg=forward(tokin,CHUNK512?(int)(pos%512):(int)pos);
             int target=ids[pos+1];
             float mx=*std::max_element(lg.begin(),lg.end());
             argmaxes.push_back((int)(std::max_element(lg.begin(),lg.end())-lg.begin()));
             double sum=0; for(float x:lg) sum+=exp((double)x-mx);
-            nll+=-(lg[target]-mx-log(sum)); cnt++;
-            if(pos%200==0) fprintf(stderr,"pos %zu ppl %.3f %.1f tok/s\n",pos,exp(nll/cnt),(pos+1)/(omp_get_wtime()-t0));
+            if(!CHUNK512 || pos%512>=256){ nll+=-(lg[target]-mx-log(sum)); cnt++; }
+            if(cnt && pos%200==0) fprintf(stderr,"pos %zu ppl %.3f %.1f tok/s\n",pos,exp(nll/cnt),(pos+1)/(omp_get_wtime()-t0));
         }
         double dt=omp_get_wtime()-t0;
         printf("PPL %.4f n=%d time=%.1fs tok_s=%.2f\n",exp(nll/cnt),cnt,dt,cnt/dt);
