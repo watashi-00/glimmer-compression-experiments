@@ -334,3 +334,13 @@ Q4_K 2,253 / IQ2 2,697 / AQLM 4,836; corpus 1,975 / 2,555 / 3,390;
 top-1 vs Q4 75,3%. AQLM atual pior que IQ2 em qualidade. Publicacao
 prematura; proximo passo de qualidade seria mais calibracao +
 PV-tuning + M=3 nas sensiveis, nao kernel.
+
+## Encerramento e arquivamento (2026-12-21)
+Linha AQLM encerrada por decisao do Watashi apos a avaliacao limpa:
+PPL held-out 4,836 contra 2,697 do IQ2 no mesmo tamanho; fechar esse gap
+com calibracao maior e PV-tuning foi julgado improvavel. Sem publicacao
+do modelo e sem runtime generico, porque os numeros nao sustentam.
+Todo o trabalho arquivado em repo privado no GitHub:
+https://github.com/watashi-00/glimmer-compression-experiments
+(clone em ~/projects/glimmer-compression-experiments no PC dele).
+Nao reabrir nenhuma linha deste projeto sem evidencia nova.
