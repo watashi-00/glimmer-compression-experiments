@@ -1,5 +1,16 @@
 # Glimmer Compression Experiments
 
+> **This project did not reach its goal.** The aim was to run Muse
+> Glimmer 1.5 30B fast within a 6 GB VRAM budget, with 8 GB as a
+> secondary target. None of the approaches measured here got there with
+> acceptable quality, and the project is closed.
+>
+> Everything that was tried is documented in this repository anyway:
+> each process, gate, number and verdict, including the negative
+> results. It is kept here for anyone who wants to continue from this
+> point or bring a new idea. If you see a route these measurements
+> missed, or want to pick one of them up, open an issue.
+
 Measured attempts to run Muse Glimmer 1.5 30B, a dense model, fast on a
 notebook with an i7-13620H, 32 GB of RAM and an RTX 4050 with 6 GB of VRAM.
 Primary budget: 6 GB of VRAM. Secondary budget: 8 GB.
